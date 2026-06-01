@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIFoucz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f2f3f571 0%, #f3f1f58e 50%, #f6fcf89d 100%);
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #bebebe, #a5a3a362);
+            border-radius: 20px;
+        }
+
+        .glassHeader {
+            background: rgb(255, 255, 255);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .premiumShadow {
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .menuBtn {
+            transition: all 0.3s cubic-bezier(.4, 0, .2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #64748b;
+        }
+
+        .menuBtn:hover {
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            transform: translateX(6px);
+            color: #64748b;
+        }
+
+        .menuBtn .menu-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .activeMenu {
+            background: #6f7e47ad !important;
+            color: white !important;
+            box-shadow: 0 8px 30px rgba(146, 153, 167, 0.233), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        }
+
+        .activeMenu:hover {
+            transform: translateX(0) !important;
+        }
+
+        .showCard {
+            transition: all 0.4s cubic-bezier(.4, 0, .2, 1);
+            position: relative;
+            overflow: hidden;
+            background: white;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            height: 80px;
+        }
+
+        .showCard:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.08);
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .cardContent {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .activity-item {
+            transition: all 0.2s;
+        }
+
+        .activity-item:hover {
+            background: #f8fafc;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sidebar-section {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            padding: 16px 20px 8px;
+        }
+    </style>
+</head>
+
+<body class="overflow-hidden">
+    <!-- Header-->
+    <header class="glassHeader h-[110px] flex items-center justify-between px-8 sticky top-0 z-50">
+        <!-- Left side -->
+        <div>
+            <img th:src="@{/media/AIFocuz_logo.jpg}" alt="Logo" class="h-[105px] w-auto object-contain">
+        </div>
+        <!-- Right side -->
+        <div class="flex items-center gap-4">
+            <div class="relative">
+                <button id="userBtn"
+                    class="flex items-center gap-3 bg-white hover:bg-slate-50 transition px-4 py-2.5 rounded-2xl premiumShadow">
+                    <div
+                        class="w-9 h-9 rounded-full bg-white border-gray-250 border-2  text-black flex items-center justify-center font-bold text-sm">
+                        <span th:text="${#strings.substring(username,0,1)}"></span>
+                    </div>
+                    <span class="font-semibold text-slate-700 text-sm" th:text="${username}"></span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                </button>
+                <!-- Dropdown -->
+                <div id="dropdown"
+                    class="hidden absolute right-0 mt-3 bg-white/95 backdrop-blur-xl premiumShadow rounded-2xl border border-slate-100 w-58 overflow-hidden z-50">
+                    <a th:href="@{/auth/logout}"
+                        class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 hover:text-red-600 transition text-sm text-slate-600 border-t border-slate-100">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Main-->
+    <div class="flex h-[calc(100vh-120px)]">
+        <!-- Sidebar -->
+        <aside class="w-[245px] bg-white/90 backdrop-blur-xl border-r border-slate-100 overflow-y-auto">
+            <div class="p-4">
+                <div class="space-y-1">
+                    <button onclick="showSection('menu1', this)"
+                        class="menuBtn activeMenu w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Dashboard
+                    </button>
+                    <button onclick="showSection('menu2', this)"
+                        class="menuBtn w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Application
+                    </button>
+                    <button onclick="showSection('menu3', this)"
+                        class="menuBtn w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Infrastructure
+                    </button>
+                    <button onclick="showSection('menu4', this)"
+                        class="menuBtn w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Service Management
+                    </button>
+                    <button onclick="showSection('menu5', this)"
+                        class="menuBtn w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Cybersecurity
+                    </button>
+                    <button onclick="showSection('menu6', this)"
+                        class="menuBtn w-full text-left px-4 py-3 rounded-xl font-medium text-md"> Reports
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto p-10">
+            <!-- Menu 1 Section -->
+            <section id="menu1Section">
+                <!-- Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6 stagger-2">
+                    <!-- Card 1-->
+                    <div
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 h-[290px] w-[500px] cursor-pointer bg-white">
+                        <div class="space-y-4">
+                            <p class="text-slate-800 text-xl font-medium">Application</p>
+                            <div class="overflow-hidden rounded-xl border border-slate-100">
+                                <table class="w-full text-left border-collapse text-[10px]">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100">
+                                            <th class="px-3 py-2 font-bold text-slate-600 border-r border-slate-100">
+                                                Category</th>
+                                            <th
+                                                class="px-3 py-2 font-bold text-slate-600 border-r border-slate-100 text-center">
+                                                Total Count</th>
+                                            <th class="px-3 py-2 font-bold text-slate-600 text-center">This Month
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Service</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                                <span th:text="${serviceTotal}"></span>
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600">
+                                                <span th:text="${serviceMonth}"></span>
+                                            </td>
+                                        </tr>
+                                        <!-- <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 2</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 3</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 4</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 5</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr> -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 h-[290px] w-[500px] cursor-pointer bg-white">
+                        <div class="space-y-4">
+                            <p class="text-slate-800 text-xl font-medium">Infrastructure</p>
+                            <div class="overflow-hidden rounded-xl border border-slate-100">
+                                <table class="w-full text-left border-collapse text-[10px]">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100">
+                                            <th class="px-3 py-2 font-bold text-slate-600 border-r border-slate-100">
+                                                Category</th>
+                                            <th
+                                                class="px-3 py-2 font-bold text-slate-600 border-r border-slate-100 text-center">
+                                                Total Count</th>
+                                            <th class="px-3 py-2 font-bold text-slate-600 text-center">This Month
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Disk Space</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                                <span th:text="${diskSpaceTotal}"></span>
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600">
+                                                <span th:text="${diskSpaceMonth}"></span>
+                                            </td>
+                                        </tr>
+                                        <!-- <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 2</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 3</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 4</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="px-3 py-2 font-bold text-slate-800 border-r border-slate-100">
+                                                Task 5</td>
+                                            <td class="px-3 py-2 text-center text-slate-600 border-r border-slate-100">
+                                            </td>
+                                            <td class="px-3 py-2 text-center text-slate-600"></td>
+                                        </tr> -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 h-[290px] w-[500px] cursor-pointer bg-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Service Management</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span></div>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 h-[290px] w-[500px] cursor-pointer bg-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Cybersecurity</p>
+                            </div>
+
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu 2 Section -->
+            <section id="menu2Section" class="hidden">
+                <div class="text-3xl font-black text-slate-800 mb-6">
+                    Application
+                </div>
+                <!-- CARDS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 stagger-2">
+                    <!-- Card 1-->
+                    <div id="serviceCard" onclick="openServiceAuthModal(event)"
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Service</p>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!-- card 2
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 2</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    card 3
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 3</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span></div>
+                        </div>
+                    </div>
+                    card 4
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 4</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    card 5
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 5</p>
+                            </div>
+
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+                <!-- Output Section -->
+                <div class="mt-12 pt-8 border-t border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Output</h2>
+                    <div id="menu2Output" class="bg-white rounded-2xl p-8 premiumShadow">
+                        <div id="serviceOutputPlaceholder" class="text-slate-400 italic">
+                            Authentication required to view service details.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu 3 Section -->
+            <section id="menu3Section" class="hidden">
+                <div class="text-3xl font-black text-slate-800 mb-6">
+                    Infrastructure
+                </div>
+                <!-- CARDS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 stagger-2">
+                    <!-- Card 1 -->
+                    <div id="diskSpaceCard" onclick="openDiskSpaceModal(event)"
+                        class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Disk Space</p>
+                            </div>
+
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2 
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 2</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    Card 3
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 3</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span></div>
+                        </div>
+                    </div>
+                    Card 4 
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 4</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    Card 5
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 5</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+                <!-- Output Section -->
+                <div class="mt-12 pt-8 border-t border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Output</h2>
+                    <div id="menu3Output" class="bg-white rounded-2xl p-8 premiumShadow">
+                        <div id="diskSpaceOutputPlaceholder" class="text-slate-400 italic">
+                            Select a task to see results...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu 4 Section -->
+            <section id="menu4Section" class="hidden">
+                <div class="text-3xl font-black text-slate-800 mb-6">
+                    Service Management
+                </div>
+                <!-- CARDS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 stagger-2">
+                    <!-- Card 1-->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 1</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 2</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 3</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span></div>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 4</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 5</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Output Section -->
+                <div class="mt-12 pt-8 border-t border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Output</h2>
+                    <div class="bg-white/50 rounded-2xl p-6 min-h-[100px] text-slate-500 italic">
+                        Select a task to see results...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu 5 Section -->
+            <section id="menu5Section" class="hidden">
+                <div class="text-3xl font-black text-slate-800 mb-6">
+                    Cyber Security
+                </div>
+                <!-- CARDS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 stagger-2">
+                    <!-- Card 1-->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 1</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 2</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 3</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span></div>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 4</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="showCard card-purple premiumShadow rounded-2xl p-6 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-slate-800 text-xl font-medium">Task 5</p>
+                            </div>
+                        </div>
+                        <div class="cardContent hidden mt-6 border-t border-slate-100 pt-5 space-y-3">
+                            <div class="flex justify-between text-sm"><span class="text-slate-400"></span><span
+                                    class="font-semibold text-slate-700"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Output Section -->
+                <div class="mt-12 pt-8 border-t border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Output</h2>
+                    <div class="bg-white/50 rounded-2xl p-6 min-h-[100px] text-slate-500 italic">
+                        Select a task to see results...
+                    </div>
+                </div>
+            </section>
+            <!--Report Section-->
+            <section id="menu6Section" class="hidden">
+                <div class="bg-white rounded-3xl premiumShadow p-8">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-8">Generate Reports</h2>
+                    <form class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-sm font-bold text-slate-700 uppercase tracking-wider">Category</label>
+                                <select id="reportCategory" onchange="updateReportTasks()"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition appearance-none bg-white">
+                                    <option value="">Select Category</option>
+                                    <option value="Application">Application</option>
+                                    <option value="Infrastructure">Infrastructure</option>
+                                    <option value="Service Management">Service Management</option>
+                                    <option value="Cybersecurity">Cybersecurity</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-slate-700 uppercase tracking-wider">Tasks</label>
+                                <select id="reportTasks"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition appearance-none bg-white">
+                                    <option value="">Select Category First</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-slate-700 uppercase tracking-wider">Report
+                                    Type</label>
+                                <select id="reportType"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition appearance-none bg-white">
+                                    <option value="">Select Report Type</option>
+                                    <option value="pdf">Number Of Time Executed</option>
+                                    <option value="csv">User based</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="pt-4 flex items-center gap-4">
+                            <button type="button" onclick="generateReport()" id="generateBtn"
+                                class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-bold hover:bg-slate-700 transition transform hover:scale-[1.02] active:scale-[0.98]">
+                                Generate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Output Section -->
+                <div class="mt-12 pt-8 border-t border-slate-200">
+                    <div id="exportContainer" class="hidden">
+                        <!-- Export button will appear here -->
+                    </div>
+                    <div id="reportOutput" class="space-y-6">
+                        <!-- Report output will be displayed here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Service Auth Modal -->
+    <div id="serviceAuthModal"
+        class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl premiumShadow w-full max-w-md overflow-hidden">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-slate-800">Service Management</h3>
+                    <button onclick="closeServiceAuthModal()" class="text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <form id="serviceAuthForm" onsubmit="verifyAndToggleService(event)" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 uppercase">Server Name</label>
+                        <input type="text" id="targetServerName" required
+                            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                            placeholder="Enter Device Name">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 uppercase">Service Name</label>
+                        <input type="text" id="targetServiceName" required
+                            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                            placeholder="e.g. MySQL80">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 uppercase">Action</label>
+                        <select id="serviceAction" required
+                            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition appearance-none bg-white">
+                            <option value="Query">Query</option>
+                            <option value="Start">Start</option>
+                            <option value="Stop">Stop</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Username</label>
+                            <input type="email" id="authEmail" required
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                                placeholder="Email">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Password</label>
+                            <input type="password" id="authPassword" required
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div id="authError" class="text-red-500 text-xs font-medium"></div>
+                    <button type="submit"
+                        class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold hover:bg-slate-700 transition">
+                        Execute Action
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Disk Space Modal -->
+    <div id="diskSpaceModal"
+        class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl premiumShadow w-full max-w-md overflow-hidden">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-slate-800">Disk Space Management</h3>
+                    <button onclick="closeDiskSpaceModal()" class="text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <form id="diskSpaceForm" onsubmit="verifyAndExecuteDiskSpace(event)" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 uppercase">Server Name</label>
+                        <input type="text" id="diskServerName" required
+                            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                            placeholder="Enter Device Name">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-700 uppercase">Action</label>
+                        <select id="diskAction" required
+                            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition appearance-none bg-white">
+                            <option value="Query">Query</option>
+                            <option value="Cleanup">Cleanup</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Username</label>
+                            <input type="email" id="diskAuthEmail" required
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                                placeholder="Email">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Password</label>
+                            <input type="password" id="diskAuthPassword" required
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition"
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div id="diskAuthError" class="text-red-500 text-xs font-medium"></div>
+                    <button type="submit"
+                        class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold hover:bg-slate-700 transition">
+                        Execute Action
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        const userBtn = document.getElementById("userBtn");
+        const dropdown = document.getElementById("dropdown");
+        userBtn.addEventListener("click", () => {
+            dropdown.classList.toggle("hidden");
+        });
+        /*Show Sections*/
+        function showSection(section, element) {
+            const sections = [
+                "menu1",
+                "menu2",
+                "menu3",
+                "menu4",
+                "menu5",
+                "menu6"
+            ];
+            sections.forEach((item) => {
+                const sectionElement = document.getElementById(item + "Section");
+                if (sectionElement) {
+                    sectionElement.classList.add("hidden");
+                }
+            });
+            document.getElementById(section + "Section").classList.remove("hidden");
+            /*Remove Active Class */
+            const buttons = document.querySelectorAll(".menuBtn");
+            buttons.forEach((btn) => {
+                btn.classList.remove("activeMenu");
+            });
+            /*Add Active Class */
+            element.classList.add("activeMenu");
+        }
+
+        /* Default Dashboard */
+        window.onload = function () {
+            const defaultButton = document.querySelector(".menuBtn");
+            showSection("menu1", defaultButton);
+            /* Initialize Lucide icons */
+            lucide.createIcons();
+        }
+
+        /* Service Management Logic */
+        let currentServiceLogId = null;
+
+        function openServiceAuthModal(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('serviceAuthModal').classList.remove('hidden');
+            document.getElementById('serviceAuthModal').classList.add('flex');
+
+            // Log the click event and capture ID
+            fetch('/api/logs/service-card-click', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    currentServiceLogId = data.id;
+                })
+                .catch(err => console.error('Logging failed', err));
+        }
+
+        function closeServiceAuthModal() {
+            document.getElementById('serviceAuthModal').classList.add('hidden');
+            document.getElementById('serviceAuthModal').classList.remove('flex');
+            document.getElementById('serviceAuthForm').reset();
+            document.getElementById('authError').textContent = '';
+        }
+
+        async function verifyAndToggleService(event) {
+            event.preventDefault();
+            const serverName = document.getElementById('targetServerName').value;
+            const serviceName = document.getElementById('targetServiceName').value;
+            const action = document.getElementById('serviceAction').value;
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const btn = event.target.querySelector('button');
+            const authError = document.getElementById('authError');
+
+            btn.disabled = true;
+            btn.textContent = 'Executing...';
+            authError.textContent = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('serverName', serverName);
+                formData.append('serviceName', serviceName);
+                formData.append('action', action);
+                formData.append('email', email);
+                formData.append('password', password);
+                if (currentServiceLogId) {
+                    formData.append('logId', currentServiceLogId);
+                }
+
+                const response = await fetch('/api/os-service/execute', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateServiceUI(data);
+                    closeServiceAuthModal();
+                } else {
+                    const error = await response.text();
+                    authError.textContent = error || 'Action failed';
+                }
+            } catch (error) {
+                authError.textContent = 'An error occurred. Please try again.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Execute Action';
+            }
+        }
+
+        function updateServiceUI(data) {
+            // Check if we need to initialize the output structure
+            let outputContainer = document.getElementById('menu2Output');
+
+            const isError = data.error ? true : false;
+            const statusColor = data.status === 'Running' ? 'text-emerald-600' : (isError ? 'text-amber-600' : 'text-rose-600');
+            const displayStatus = isError ? 'Action Failed' : data.status;
+
+            let statusHtml = `
+                <div class="flex items-center gap-4">
+                    
+                    <div>
+                        <p class="text-xl font-medium text-slate-800">
+                            Services Status: <span class="font-bold text-blue-600">${data.name}</span> is 
+                            <span class="${statusColor} font-bold">${displayStatus}</span>
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            if (data.error) {
+                statusHtml += `
+                    <div class="mt-4 p-5 bg-rose-50 border border-rose-100 rounded-2xl shadow-sm border-l-4 border-l-rose-500">
+                        <div class="flex gap-3">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-rose-600 shrink-0"></i>
+                            <div>
+                                <p class="text-rose-800 font-bold mb-1">Administrative Privileges Required</p>
+                                <p class="text-rose-600 text-sm leading-relaxed">${data.error.replace('Output:', '').trim()}</p>
+                                <div class="mt-3 flex flex-col gap-2">
+                                    <p class="text-rose-500 text-xs font-semibold uppercase tracking-wider">How to Fix:</p>
+                                    <ol class="text-rose-600 text-xs space-y-1 list-decimal ml-4">
+                                        <li>Close your current Terminal/Command Prompt.</li>
+                                        <li>Right-click on PowerShell or CMD and select <b>"Run as Administrator"</b>.</li>
+                                        <li>Restart the application with <code>.\\mvnw spring-boot:run</code>.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (outputContainer) {
+                outputContainer.innerHTML = statusHtml;
+                lucide.createIcons();
+            }
+        }
+
+        /* Disk Space Logic */
+        let currentDiskLogId = null;
+
+        function openDiskSpaceModal(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('diskSpaceModal').classList.remove('hidden');
+            document.getElementById('diskSpaceModal').classList.add('flex');
+
+            // Log the click event and capture ID
+            fetch('/api/logs/disk-space-card-click', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    currentDiskLogId = data.id;
+                })
+                .catch(err => console.error('Logging failed', err));
+        }
+
+        function closeDiskSpaceModal() {
+            document.getElementById('diskSpaceModal').classList.add('hidden');
+            document.getElementById('diskSpaceModal').classList.remove('flex');
+            document.getElementById('diskSpaceForm').reset();
+            document.getElementById('diskAuthError').textContent = '';
+        }
+
+        async function verifyAndExecuteDiskSpace(event) {
+            event.preventDefault();
+            const serverName = document.getElementById('diskServerName').value;
+            const action = document.getElementById('diskAction').value;
+            const email = document.getElementById('diskAuthEmail').value;
+            const password = document.getElementById('diskAuthPassword').value;
+            const btn = event.target.querySelector('button');
+            const authError = document.getElementById('diskAuthError');
+
+            btn.disabled = true;
+            btn.textContent = 'Executing...';
+            authError.textContent = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('serverName', serverName);
+                formData.append('action', action);
+                formData.append('email', email);
+                formData.append('password', password);
+                if (currentDiskLogId) {
+                    formData.append('logId', currentDiskLogId);
+                }
+
+                const response = await fetch('/api/os-service/disk-space/execute', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateDiskSpaceUI(data, action);
+                    closeDiskSpaceModal();
+                } else {
+                    const error = await response.text();
+                    authError.textContent = error || 'Action failed';
+                }
+            } catch (error) {
+                authError.textContent = 'An error occurred. Please try again.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Execute Action';
+            }
+        }
+
+        function updateDiskSpaceUI(data, action) {
+            let outputContainer = document.getElementById('menu3Output');
+            if (!outputContainer) return;
+
+            let html = '';
+            if (action === 'Query') {
+                const disks = JSON.parse(data.diskInfo);
+                html = `
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-bold text-slate-800">Local Disk Space Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                `;
+
+                const diskList = Array.isArray(disks) ? disks : [disks];
+                diskList.forEach(disk => {
+                    const sizeGB = (disk.SizeGB / (1024 * 1024 * 1024)).toFixed(2);
+                    const freeGB = (disk.FreeGB / (1024 * 1024 * 1024)).toFixed(2);
+                    const usedGB = (sizeGB - freeGB).toFixed(2);
+                    const usedPercent = ((usedGB / sizeGB) * 100).toFixed(1);
+                    const progressColor = usedPercent > 90 ? 'bg-rose-500' : (usedPercent > 70 ? 'bg-amber-500' : 'bg-emerald-500');
+
+                    html += `
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 premiumShadow">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm">
+                                    <i data-lucide="hard-drive" class="w-5 h-5 text-slate-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase">Drive</p>
+                                    <p class="text-lg font-bold text-slate-800">${disk.Name}:</p>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-slate-500 font-medium">Used Space</span>
+                                        <span class="font-bold text-slate-700">${usedPercent}%</span>
+                                    </div>
+                                    <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="${progressColor} h-full transition-all duration-500" style="width: ${usedPercent}%"></div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 pt-2">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase">Free</p>
+                                        <p class="text-sm font-bold text-slate-700">${freeGB} GB</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase">Total</p>
+                                        <p class="text-sm font-bold text-slate-700">${sizeGB} GB</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            } else {
+                html = `
+                    <div class="flex items-center gap-4 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-emerald-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-emerald-800">${data.message}</p>
+                            <p class="text-sm text-emerald-600">The action was completed successfully.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            outputContainer.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        /* Reports Logic */
+        const taskData = {
+            'Application': ['Service', 'Task 2', 'Task 3', 'Task 4', 'Task 5'],
+            'Infrastructure': ['Disk Space', 'Task 2', 'Task 3', 'Task 4', 'Task 5', 'Task 6'],
+            'Service Management': ['Task 1', 'Task 2', 'Task 3', 'Task 4', 'Task 5'],
+            'Cybersecurity': ['Task 1', 'Task 2', 'Task 3', 'Task 4']
+        };
+
+        function updateReportTasks() {
+            const category = document.getElementById('reportCategory').value;
+            const taskSelect = document.getElementById('reportTasks');
+
+            taskSelect.innerHTML = '<option value="">Select Task</option>';
+
+            if (category && taskData[category]) {
+                taskData[category].forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task;
+                    option.textContent = task;
+                    taskSelect.appendChild(option);
+                });
+            } else {
+                taskSelect.innerHTML = '<option value="">Select Category First</option>';
+            }
+        }
+
+        async function generateReport() {
+            const category = document.getElementById('reportCategory').value;
+            const tasks = document.getElementById('reportTasks').value;
+            const reportType = document.getElementById('reportType').value;
+            const output = document.getElementById('reportOutput');
+            const exportContainer = document.getElementById('exportContainer');
+            const btn = document.getElementById('generateBtn');
+
+            if (!reportType) {
+                alert('Please select a report type');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            output.innerHTML = '<div class="text-slate-400 italic">Generating report...</div>';
+
+            try {
+                const response = await fetch(`/api/reports/generate?category=${category}&tasks=${tasks}&reportType=${reportType}`);
+                const data = await response.json();
+
+                let html = `
+                    <div class="overflow-x-auto bg-white rounded-2xl shadow-sm border border-slate-100">
+                        <table id="reportTable" class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">S.No</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Action</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Username</th>
+                                    ${reportType === 'pdf' ? `
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-700 uppercase">Total</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-emerald-600 uppercase">Success</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-rose-600 uppercase">Failure</th>
+                                    ` : `
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Status</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Date-Time</th>
+                                    `}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                `;
+
+                data.forEach((item, index) => {
+                    html += `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-6 py-4 text-sm text-slate-600">${index + 1}</td>
+                            <td class="px-6 py-4 text-sm font-medium text-slate-800">${item.action}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">${item.userName}</td>
+                            ${reportType === 'pdf' ? `
+                                <td class="px-6 py-4 text-sm font-mono text-slate-800">${item.count || 0}</td>
+                                <td class="px-6 py-4 text-sm font-bold text-emerald-600">${item.successCount || 0}</td>
+                                <td class="px-6 py-4 text-sm font-bold text-rose-600">${item.failureCount || 0}</td>
+                            ` : `
+                                <td class="px-6 py-4 text-sm font-medium ${item.status === 'Success' ? 'text-emerald-600' : 'text-rose-600'}">${item.status}</td>
+                                <td class="px-6 py-4 text-sm text-slate-600 font-mono">${item.timestamp}</td>
+                            `}
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table></div>`;
+                output.innerHTML = html;
+
+                // Show export button
+                exportContainer.innerHTML = `
+                    <button onclick="exportToPDF('${reportType}')" 
+                        class="bg-emerald-600 text-white px-4 py-2 rounded-2xl font-bold hover:bg-emerald-700 transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-5 h-5"></i> Export PDF
+                    </button>
+                `;
+                exportContainer.classList.remove('hidden');
+                lucide.createIcons();
+
+            } catch (error) {
+                output.innerHTML = `<div class="p-4 bg-red-50 text-red-600 rounded-xl">Error generating report: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate';
+            }
+        }
+
+        function exportToPDF(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const title = type === 'pdf' ? 'Report: Number of Times Executed' : 'Report: User Based Activity';
+
+            doc.setFontSize(18);
+            doc.text(title, 14, 20);
+            doc.setFontSize(11);
+            doc.setTextColor(100);
+            doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+
+            doc.autoTable({
+                html: '#reportTable',
+                startY: 40,
+                theme: 'grid',
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                margin: { top: 40 }
+            });
+
+            doc.save(`AIFocuz_Report_${new Date().getTime()}.pdf`);
+        }
+    </script>
+</body>
+
+</html>

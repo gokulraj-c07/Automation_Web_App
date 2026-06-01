@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signup | AIFoucz</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background:
+                radial-gradient(circle at top left, #0f766e 0%, transparent 30%),
+                radial-gradient(circle at bottom right, #9333ea 0%, transparent 30%),
+                #020617;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-5 text-white">
+
+    <div class="glass w-full max-w-lg rounded-3xl p-8 shadow-2xl">
+
+        <div class="text-center mb-8">
+            <img src="static/media/AIFoucz_logo.jpg" class="w-24 h-24 mx-auto rounded-2xl object-cover">
+
+            <h1 class="text-3xl font-bold mt-5">Create Account</h1>
+            <p class="text-gray-300 mt-2">Join AIFoucz Platform</p>
+        </div>
+
+        <form id="signupForm" class="space-y-5">
+
+            <div>
+                <label class="block mb-2 text-sm">Full Name</label>
+
+                <input type="text" id="signupName" placeholder="Enter full name"
+                    class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-600 outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block mb-2 text-sm">Email Address</label>
+
+                <input type="email" id="signupEmail" placeholder="Enter email"
+                    class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-600 outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block mb-2 text-sm">Password</label>
+
+                <input type="password" id="signupPassword" placeholder="Enter password"
+                    class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-600 outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block mb-2 text-sm">Confirm Password</label>
+
+                <input type="password" id="signupConfirmPassword" placeholder="Confirm password"
+                    class="w-full px-4 py-3 rounded-xl bg-white/10 border border-gray-600 outline-none focus:border-cyan-400">
+            </div>
+
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-cyan-500 to-purple-600 py-3 rounded-xl font-semibold hover:scale-[1.02] transition">
+
+                Create Account
+            </button>
+
+            <div class="text-center text-sm text-gray-300">
+                Already have an account?
+                <a href="login.html" class="text-cyan-300 hover:text-white">Login</a>
+            </div>
+
+        </form>
+    </div>
+
+    <script src="js/validation.js"></script>
+</body>
+
+</html>

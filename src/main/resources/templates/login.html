@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white w-[420px] p-10 rounded-[30px] shadow-2xl border border-gray-100">
+
+        <!-- LOGO -->
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-slate-800 mt-5">
+                Welcome Back
+            </h1>
+            <p class="text-gray-500 mt-2">
+                Login!
+            </p>
+        </div>
+        <!-- SUCCESS -->
+        <div th:if="${success}" class="bg-green-100 text-green-700 p-3 rounded-xl mt-5 text-center">
+            <span th:text="${success}"></span>
+        </div>
+        <!-- ERROR -->
+        <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded-xl mt-5 text-center">
+            <span th:text="${error}"></span>
+        </div>
+        <!-- FORM -->
+        <form th:action="@{/auth/login}" id="loginForm" method="post" class="mt-8 space-y-5" novalidate>
+            <div>
+                <input type="email" name="email" id="loginEmail" placeholder="Enter Email" required
+                    class="w-full p-4 rounded-2xl border outline-none focus:ring-2 focus:ring-blue-500">
+                <span id="loginEmailError" class="text-red-500 text-xs mt-1 ml-2 hidden"></span>
+            </div>
+            <div>
+                <input type="password" name="password" id="loginPassword" placeholder="Enter Password" required
+                    class="w-full p-4 rounded-2xl border outline-none focus:ring-2 focus:ring-blue-500">
+                <span id="loginPasswordError" class="text-red-500 text-xs mt-1 ml-2 hidden"></span>
+            </div>
+            <button type="submit" id="loginSubmit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-semibold transition">
+                Login
+            </button>
+        </form>
+        <div class="flex justify-between mt-6 text-sm">
+            <a th:href="@{/auth/signup}" class="text-blue-600 font-medium">
+                Create Account
+            </a>
+            <a th:href="@{/auth/forgot-password}" class="text-blue-600 font-medium">
+                Forgot Password?
+            </a>
+        </div>
+    </div>
+    <script th:src="@{/js/validation.js}"></script>
+</body>
+
+</html>

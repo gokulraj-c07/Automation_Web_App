@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | AIFoucz</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #0f172a;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 20px;
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(to right, #2563eb, #7c3aed);
+        }
+    </style>
+</head>
+
+<body class="text-white overflow-hidden">
+
+    <!-- HEADER -->
+    <header class="h-20 bg-slate-900 border-b border-slate-700 flex items-center justify-between px-6">
+
+        <div class="flex items-center gap-4">
+            <img src="static/media/AIFoucz_logo.jpg" class="w-14 h-14 rounded-xl object-cover">
+
+            <div>
+                <h1 class="text-2xl font-bold">AIFoucz</h1>
+                <p class="text-sm text-gray-400">Admin Dashboard</p>
+            </div>
+        </div>
+
+        <!-- USER DROPDOWN -->
+        <div class="relative">
+            <button id="userBtn" class="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-xl hover:bg-slate-700">
+
+                <div
+                    class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center font-bold">
+                    G
+                </div>
+
+                <span>Gokul Raj</span>
+            </button>
+
+            <div id="dropdown"
+                class="hidden absolute right-0 mt-3 w-48 bg-slate-800 rounded-xl shadow-2xl overflow-hidden">
+
+                <a href="#" class="block px-4 py-3 hover:bg-slate-700">
+                    View Profile
+                </a>
+
+                <a href="login.html" class="block px-4 py-3 hover:bg-red-600">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="flex h-[calc(100vh-80px)]">
+
+        <!-- SIDEBAR -->
+        <aside class="w-72 bg-slate-950 border-r border-slate-800 p-5 overflow-y-auto sidebar-scroll">
+
+            <div class="space-y-3">
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Dashboard
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    User Management
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Analytics
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Reports
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    AI Models
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Notifications
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Calendar
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Messages
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Payments
+                </button>
+
+                <button class="menu-item w-full text-left px-5 py-4 rounded-xl bg-slate-800 transition">
+                    Settings
+                </button>
+
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="flex-1 p-8 overflow-y-auto">
+
+            <!-- TOP CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+
+                <div class="bg-slate-900 p-6 rounded-3xl border border-slate-700">
+                    <p class="text-gray-400">Total Users</p>
+                    <h2 class="text-4xl font-bold mt-3">12,540</h2>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-3xl border border-slate-700">
+                    <p class="text-gray-400">Revenue</p>
+                    <h2 class="text-4xl font-bold mt-3">$48K</h2>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-3xl border border-slate-700">
+                    <p class="text-gray-400">Projects</p>
+                    <h2 class="text-4xl font-bold mt-3">184</h2>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-3xl border border-slate-700">
+                    <p class="text-gray-400">Performance</p>
+                    <h2 class="text-4xl font-bold mt-3">92%</h2>
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="mt-8 bg-slate-900 rounded-3xl border border-slate-700 p-6">
+
+                <div class="flex justify-between items-center mb-5">
+                    <h2 class="text-2xl font-bold">Recent Activities</h2>
+
+                    <button class="bg-blue-600 px-5 py-2 rounded-xl hover:bg-blue-700">
+                        View All
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full">
+
+                        <thead>
+                            <tr class="text-left text-gray-400 border-b border-slate-700">
+                                <th class="py-4">User</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr class="border-b border-slate-800">
+                                <td class="py-4">John</td>
+                                <td>Active</td>
+                                <td>05-05-2026</td>
+                                <td>Admin</td>
+                            </tr>
+
+                            <tr class="border-b border-slate-800">
+                                <td class="py-4">Sophia</td>
+                                <td>Pending</td>
+                                <td>04-05-2026</td>
+                                <td>User</td>
+                            </tr>
+
+                            <tr>
+                                <td class="py-4">David</td>
+                                <td>Active</td>
+                                <td>03-05-2026</td>
+                                <td>Manager</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const userBtn = document.getElementById("userBtn");
+        const dropdown = document.getElementById("dropdown");
+
+        userBtn.addEventListener("click", () => {
+            dropdown.classList.toggle("hidden");
+        });
+    </script>
+
+</body>
+
+</html>
